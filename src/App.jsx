@@ -269,6 +269,19 @@ export default function App() {
   const scrollToSection = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
+  // The inbox is in its own scrolling column on a wide screen, where it's
+  // already beside you — send that column back to the top instead of moving the
+  // page, which would do nothing visible. Narrow screens still scroll down to it.
+  const scrollToEmails = () => {
+    const el = document.getElementById('emails-section')
+    if (!el) return
+    const rail = el.closest('aside')
+    if (rail && getComputedStyle(rail).position === 'sticky') {
+      rail.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   // Canonical "h:mm AM/PM" from whatever the model emitted ("2:30", "14:30",
   // "2:30pm"). A bare hour with no meridiem gets the daytime reading — "2:30"
@@ -851,6 +864,23 @@ export default function App() {
       // Mail is the slowest of the four; spinning only on the calendar meant the
       // button stopped while the thing you were waiting for was still loading.
       refreshing={calendarLoading || emailsLoading}
+      // The inbox, beside the day rather than beneath it.
+      rail={
+        <EmailSection
+          emails={emails}
+          loading={emailsLoading}
+          remaining={emailsRemaining}
+          error={emailError}
+          accountErrors={emailAccountErrors}
+          onAct={actOnEmail}
+          onDismiss={dismissEmail}
+          onMarkHandled={markEmailHandled}
+          onReclassify={reclassifyEmail}
+          onFlag={toggleEmailFlag}
+          onAddToTasks={addEmailToTasks}
+          onClearError={clearEmailError}
+        />
+      }
     >
       <main className="space-y-6">
         {/* Daily brief — pinned at the very top until dismissed. */}
@@ -903,7 +933,7 @@ export default function App() {
           emails={emails}
           isToday={isTodayView}
           onTasksClick={() => scrollToSection('tasks-section')}
-          onEmailsClick={() => scrollToSection('emails-section')}
+          onEmailsClick={scrollToEmails}
         />
 
         {/* Search everything on record — tasks, annotated blocks, their subtasks */}
@@ -1000,9 +1030,10 @@ export default function App() {
           />
         )}
 
-        {/* Two-column working area. Each side is its own scroll anchor so the
-            stat tiles up top can jump straight to it. */}
-        <div id="working-area" className="grid grid-cols-1 lg:grid-cols-2 gap-6 scroll-mt-20">
+        {/* Anything without a time of its own. The inbox used to share this row,
+            which put it below the whole timeline — the busier the day, the
+            further away your mail got. It now lives in the rail instead. */}
+        <div id="working-area" className="scroll-mt-20">
           <div id="tasks-section" className="scroll-mt-20">
             <TasksSection
               tasks={untimedTasks}
@@ -1021,22 +1052,6 @@ export default function App() {
               onReorder={reorderTasks}
               highlightId={highlightTaskId}
               defaultDate={selectedISO}
-            />
-          </div>
-          <div id="emails-section" className="scroll-mt-20">
-            <EmailSection
-              emails={emails}
-              loading={emailsLoading}
-              remaining={emailsRemaining}
-              error={emailError}
-              accountErrors={emailAccountErrors}
-              onAct={actOnEmail}
-              onDismiss={dismissEmail}
-              onMarkHandled={markEmailHandled}
-              onReclassify={reclassifyEmail}
-              onFlag={toggleEmailFlag}
-              onAddToTasks={addEmailToTasks}
-              onClearError={clearEmailError}
             />
           </div>
         </div>

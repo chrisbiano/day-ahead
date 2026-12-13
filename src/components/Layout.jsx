@@ -9,7 +9,12 @@ function RefreshIcon({ spinning }) {
   )
 }
 
-export default function Layout({ children, onOpenSettings, onRefresh, refreshing }) {
+/* The app shell. `rail` is the inbox: a column that sits beside the day on a
+ * wide screen and is therefore on screen the moment the app opens, rather than
+ * something you scroll down to find. It narrows with the window and, below the
+ * width where both still read, falls in underneath the day rather than being
+ * squeezed — phones get the tab bar instead. */
+export default function Layout({ children, rail, onOpenSettings, onRefresh, refreshing }) {
   return (
     <div
       className="min-h-screen bg-bg"
@@ -26,7 +31,7 @@ export default function Layout({ children, onOpenSettings, onRefresh, refreshing
         className="sticky top-0 z-10 bg-bg/80 backdrop-blur border-b border-line"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center gap-4">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               {/* The circular mark, which carries its own transparent surround —
@@ -75,8 +80,19 @@ export default function Layout({ children, onOpenSettings, onRefresh, refreshing
       </header>
 
       {/* Main Content */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {children}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6 lg:items-start xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-8">
+          <div className="min-w-0">
+            {children}
+          </div>
+          {rail && (
+            // Sticky so the mail stays put while the day scrolls, and scrollable
+            // in its own right so a long inbox never runs off the bottom.
+            <aside className="mt-6 lg:mt-0 lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
+              {rail}
+            </aside>
+          )}
+        </div>
       </div>
 
       {/* Footer — pad past the home-indicator bar at the bottom of the screen. */}
@@ -84,7 +100,7 @@ export default function Layout({ children, onOpenSettings, onRefresh, refreshing
         className="border-t border-line mt-12"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <p className="text-faint text-sm text-center">
             Day Ahead · Keeping you on track, always
           </p>
