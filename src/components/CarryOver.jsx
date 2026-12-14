@@ -15,6 +15,23 @@ import { useState } from 'react'
 
 const COLLAPSED = 5
 
+// "Mon 8 Dec" — the day this step was planned, for the already-done button.
+function dayLabel(iso) {
+  if (!iso) return 'its own day'
+  const d = new Date(`${iso}T12:00:00`)
+  if (Number.isNaN(d.getTime())) return 'its own day'
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
+      strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  )
+}
+
 function ChevronIcon({ open }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
@@ -31,6 +48,7 @@ export default function CarryOver({
   destinationFor,
   onFile,
   onDrop,
+  onAlreadyDone,
 }) {
   const [expanded, setExpanded] = useState(false)
   // Titles are truncated to keep rows scannable, but a long one is unreadable
@@ -103,6 +121,30 @@ export default function CarryOver({
                   >
                     Add to today
                   </button>
+
+                  {/* The third ending. Until this existed a step you'd already
+                      done but forgotten to tick had to be dropped, which erased
+                      it — so the day it belonged to showed neither the win nor
+                      the miss, in a product whose whole claim is that a finished
+                      day lists what got done. It sits next to "Add to today"
+                      rather than next to the × on purpose: both of these record
+                      something, and a tick beside a cross is a mis-tap waiting
+                      to write the wrong history. */}
+                  {onAlreadyDone && (
+                    <button
+                      onClick={() => onAlreadyDone(item)}
+                      aria-label={`Already did "${item.title}" — mark it done on ${dayLabel(item.date)}`}
+                      title={`Already did this — tick it on ${dayLabel(item.date)}, where it was planned`}
+                      // Outlined, where the chevron and the × are bare. Three
+                      // identical grey glyphs in a row is how you tap the one
+                      // that rewrites a past day when you meant the one that
+                      // drops it. Hierarchy: filled primary, outlined
+                      // secondary, bare tertiary.
+                      className="w-7 h-7 flex items-center justify-center rounded-lg border border-line2 text-muted hover:text-accent hover:border-accent hover:bg-surface2 transition-colors shrink-0"
+                    >
+                      <CheckIcon />
+                    </button>
+                  )}
 
                   {/* Somewhere other than the obvious place. Hidden when today
                       has nothing to attach to, since an empty list is worse

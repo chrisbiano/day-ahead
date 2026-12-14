@@ -264,6 +264,29 @@ export default function useEventNotes() {
     })
   }, [persist])
 
+
+  /* "I did it — I just forgot to tick it."
+     Puts a parked step back on the day it was planned, marked done. That date
+     is the only honest destination: carrying it to today would claim the work
+     happened today, and a free date picker would let you invent history while
+     turning a one-tap correction into a decision.
+
+     One write, not restore-then-toggle. Two writes race on the ref the second
+     one reads, and a half-landed pair leaves the step live but unticked — which
+     reads as a miss on a day that was actually a win, the exact wrong answer. */
+  const completeLeftoverInPlace = useCallback((eventId, subId) => {
+    const cur = notesRef.current[eventId]
+    if (!cur) return
+    persist({ id: eventId, title: cur.title, date: cur.date, time: cur.time }, {
+      ...cur,
+      subtasks: (cur.subtasks || []).map(s => {
+        if (s.id !== subId) return s
+        const { deletedAt: _gone, ...live } = s
+        return { ...live, leftover: false, done: true }
+      }),
+    })
+  }, [persist])
+
   const leftoverSubtasks = useMemo(() => {
     const out = []
     for (const [id, n] of Object.entries(notes)) {
@@ -279,6 +302,6 @@ export default function useEventNotes() {
   return {
     notes: visibleNotes, loading, refresh, addSubtask, toggleSubtask, removeSubtask, toggleHidden,
     restoreSubtask, deletedSubtasks, setSubtasks, toggleDone, backfillContext,
-    parkLeftovers, resolveLeftover, leftoverSubtasks,
+    parkLeftovers, resolveLeftover, completeLeftoverInPlace, leftoverSubtasks,
   }
 }

@@ -520,6 +520,28 @@ export default function useTasks() {
     })
   }, [updateTask])
 
+
+  /* "I did it — I just forgot to tick it."
+     Puts a parked step back on the day it was planned, marked done. That date
+     is the only honest destination: carrying it to today would claim the work
+     happened today, and a free date picker would let you invent history while
+     turning a one-tap correction into a decision.
+
+     One write, not restore-then-toggle. Two writes race on the ref the second
+     one reads, and a half-landed pair leaves the step live but unticked — which
+     reads as a miss on a day that was actually a win, the exact wrong answer. */
+  const completeLeftoverInPlace = useCallback((taskId, subId) => {
+    const t = tasksRef.current.find(x => x.id === taskId)
+    if (!t) return
+    updateTask(taskId, {
+      subtasks: (t.subtasks || []).map(s => {
+        if (s.id !== subId) return s
+        const { deletedAt: _gone, ...live } = s
+        return { ...live, leftover: false, done: true }
+      }),
+    })
+  }, [updateTask])
+
   const leftoverSubtasks = useMemo(() => {
     const out = []
     for (const t of tasks) {
@@ -538,7 +560,7 @@ export default function useTasks() {
     addTask, updateTask, deleteTask, deleteSeries, duplicateTask, reorderTasks,
     deletedTasks, restoreTask, undoableDelete, undoDelete, dismissUndoDelete,
     deleteSubtask, restoreSubtask, deletedSubtasks,
-    parkLeftovers, resolveLeftover, leftoverSubtasks,
+    parkLeftovers, resolveLeftover, completeLeftoverInPlace, leftoverSubtasks,
     toggleReminder, snoozeTask, unsnoozeTask, toggleComplete, toggleSubtask,
   }
 }

@@ -101,6 +101,7 @@ export default function App() {
     loading: tasksLoading,
     parkLeftovers: parkTaskLeftovers,
     resolveLeftover: resolveTaskLeftover,
+    completeLeftoverInPlace: completeTaskLeftover,
     leftoverSubtasks: taskLeftovers,
   } = useTasks()
 
@@ -237,6 +238,7 @@ export default function App() {
     loading: eventNotesLoading,
     parkLeftovers: parkEventLeftovers,
     resolveLeftover: resolveEventLeftover,
+    completeLeftoverInPlace: completeEventLeftover,
     leftoverSubtasks: eventLeftovers,
   } = useEventNotes()
 
@@ -807,6 +809,14 @@ export default function App() {
     ? resolveTaskLeftover(item.parentId, item.subtaskId)
     : resolveEventLeftover(item.parentId, item.subtaskId))
 
+  /* "I did this, I just forgot to tick it." The step goes back onto the day it
+     was planned, ticked — so that day's record is right — instead of being
+     dropped, which is all Carryover could offer before and which erased the
+     work rather than crediting it. */
+  const alreadyDidCarryover = (item) => (item.source === 'task'
+    ? completeTaskLeftover(item.parentId, item.subtaskId)
+    : completeEventLeftover(item.parentId, item.subtaskId))
+
   // File a parked item against something on today. Only resolve it once the
   // write has landed, so a failure leaves it in Carryover rather than losing it
   // between two places.
@@ -863,6 +873,7 @@ export default function App() {
       },
       onFile: fileCarryover,
       onDrop: resolveCarryover,
+      onAlreadyDone: alreadyDidCarryover,
     }
     : null
 
