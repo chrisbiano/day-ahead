@@ -124,3 +124,12 @@
   :root:not([data-theme='dark']):not([data-theme='light']) .mark-dark { display: none; }
   :root:not([data-theme='dark']):not([data-theme='light']) .mark-light { display: block; }
 }
+
+/* How much room the phone tab bar takes, excluding the home-indicator safe
+   area. Anything pinned to the bottom of the screen — the assistant launcher,
+   the undo toast, the page itself — adds this so it sits above the bar rather
+   than behind it. Zero from md up, where there is no bar. */
+:root { --tabbar-h: 3.75rem; }
+@media (min-width: 768px) {
+  :root { --tabbar-h: 0px; }
+}

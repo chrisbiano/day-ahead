@@ -155,6 +155,9 @@ export default function App() {
 
   const [showGreeting, setShowGreeting] = useState(true)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  // Which of the two panes a phone is showing. Ignored from md up, where both
+  // are on screen at once.
+  const [mobileTab, setMobileTab] = useState('day')
   const [notice, setNotice] = useState(null)
 
   // Google bounces back here after connecting a mailbox — surface the result,
@@ -273,6 +276,12 @@ export default function App() {
   // already beside you — send that column back to the top instead of moving the
   // page, which would do nothing visible. Narrow screens still scroll down to it.
   const scrollToEmails = () => {
+    // On a phone the inbox is the other tab, so go there.
+    if (!window.matchMedia('(min-width: 768px)').matches) {
+      setMobileTab('inbox')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
     const el = document.getElementById('emails-section')
     if (!el) return
     const rail = el.closest('aside')
@@ -864,6 +873,10 @@ export default function App() {
       // Mail is the slowest of the four; spinning only on the calendar meant the
       // button stopped while the thing you were waiting for was still loading.
       refreshing={calendarLoading || emailsLoading}
+      // On a phone these are two tabs; from md up they're two columns.
+      tab={mobileTab}
+      onTabChange={(t) => { setMobileTab(t); window.scrollTo({ top: 0 }) }}
+      replyCount={emails.filter(e => e.action === 'reply').length}
       // The inbox, beside the day rather than beneath it.
       rail={
         <EmailSection

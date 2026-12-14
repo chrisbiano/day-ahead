@@ -9,6 +9,8 @@ function RefreshIcon({ spinning }) {
   )
 }
 
+import TabBar from './TabBar'
+
 /* The app shell. `rail` is the inbox: a column that sits beside the day on a
  * wide screen and is therefore on screen the moment the app opens, rather than
  * something you scroll down to find.
@@ -20,14 +22,23 @@ function RefreshIcon({ spinning }) {
  * subject stop reading) and never over 520px (beyond which it's just a wide
  * list). Phones get a tab bar instead; under md there isn't room for two
  * columns at all. */
-export default function Layout({ children, rail, onOpenSettings, onRefresh, refreshing }) {
+export default function Layout({
+  children, rail, replyCount, tab = 'day', onTabChange, onOpenSettings, onRefresh, refreshing,
+}) {
+  // Below md only one of the two is on screen; from md up the tab is moot and
+  // both show, so a window that gets wider never strands you on a hidden pane.
+  const dayHidden = tab === 'inbox'
+  const railHidden = tab !== 'inbox'
+
   return (
     <div
       className="min-h-screen bg-bg"
-      // Respect the notch in landscape; zero on desktop and in portrait.
+      // Respect the notch in landscape; zero on desktop and in portrait. The
+      // bottom clears the phone tab bar, which is fixed over the page.
       style={{
         paddingLeft: 'env(safe-area-inset-left)',
         paddingRight: 'env(safe-area-inset-right)',
+        paddingBottom: 'calc(var(--tabbar-h) + env(safe-area-inset-bottom))',
       }}
     >
       {/* Header — pad down by the iOS status-bar height so the title clears the
@@ -76,7 +87,7 @@ export default function Layout({ children, rail, onOpenSettings, onRefresh, refr
               )}
               <button
                 onClick={onOpenSettings}
-                className="px-4 py-2 bg-transparent border border-line2 text-fg rounded-lg font-medium text-sm hover:bg-surface2 transition-colors"
+                className="hidden md:block px-4 py-2 bg-transparent border border-line2 text-fg rounded-lg font-medium text-sm hover:bg-surface2 transition-colors"
               >
                 Settings
               </button>
@@ -88,13 +99,15 @@ export default function Layout({ children, rail, onOpenSettings, onRefresh, refr
       {/* Main Content */}
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="md:grid md:grid-cols-[minmax(0,1fr)_clamp(340px,36%,520px)] md:gap-6 md:items-start xl:gap-8">
-          <div className="min-w-0">
+          <div className={`min-w-0 ${dayHidden ? 'hidden md:block' : ''}`}>
             {children}
           </div>
           {rail && (
             // Sticky so the mail stays put while the day scrolls, and scrollable
             // in its own right so a long inbox never runs off the bottom.
-            <aside className="mt-6 md:mt-0 md:sticky md:top-24 md:max-h-[calc(100vh-8rem)] md:overflow-y-auto">
+            <aside className={`md:mt-0 md:sticky md:top-24 md:max-h-[calc(100vh-8rem)] md:overflow-y-auto ${
+              railHidden ? 'hidden md:block' : ''
+            }`}>
               {rail}
             </aside>
           )}
@@ -112,6 +125,13 @@ export default function Layout({ children, rail, onOpenSettings, onRefresh, refr
           </p>
         </div>
       </footer>
+
+      <TabBar
+        tab={tab}
+        onChange={onTabChange}
+        replyCount={replyCount}
+        onOpenSettings={onOpenSettings}
+      />
     </div>
   )
 }

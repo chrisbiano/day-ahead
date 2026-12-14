@@ -137,7 +137,10 @@ export default function AssistantLauncher({
       <button
         onClick={() => { setError(null); setOpen(true) }}
         aria-label="Open A.I. assistant"
-        className="fixed bottom-5 left-5 z-40 flex items-center gap-2 pl-3.5 pr-4 py-2.5 rounded-full bg-accent text-accent-fg text-sm font-medium shadow-lg shadow-black/30 hover:opacity-90 transition-opacity"
+        // Clears the phone tab bar and the home indicator; on desktop both
+        // terms are zero and it sits where it always did.
+        style={{ bottom: 'calc(1.25rem + var(--tabbar-h) + env(safe-area-inset-bottom))' }}
+        className="fixed left-5 z-40 flex items-center gap-2 pl-3.5 pr-4 py-2.5 rounded-full bg-accent text-accent-fg text-sm font-medium shadow-lg shadow-black/30 hover:opacity-90 transition-opacity"
       >
         <SparkleIcon /> A.I. assistant
       </button>
