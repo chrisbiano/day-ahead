@@ -11,9 +11,15 @@ function RefreshIcon({ spinning }) {
 
 /* The app shell. `rail` is the inbox: a column that sits beside the day on a
  * wide screen and is therefore on screen the moment the app opens, rather than
- * something you scroll down to find. It narrows with the window and, below the
- * width where both still read, falls in underneath the day rather than being
- * squeezed — phones get the tab bar instead. */
+ * something you scroll down to find.
+ *
+ * Its width is a share of the window, not a fixed number of pixels, because the
+ * app gets used in a window a third the width of the screen as readily as full
+ * screen — a fixed rail is either a sliver in the one or a stripe in the other.
+ * Just over a third of the window, never under 340px (below which sender and
+ * subject stop reading) and never over 520px (beyond which it's just a wide
+ * list). Phones get a tab bar instead; under md there isn't room for two
+ * columns at all. */
 export default function Layout({ children, rail, onOpenSettings, onRefresh, refreshing }) {
   return (
     <div
@@ -31,7 +37,7 @@ export default function Layout({ children, rail, onOpenSettings, onRefresh, refr
         className="sticky top-0 z-10 bg-bg/80 backdrop-blur border-b border-line"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center gap-4">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               {/* The circular mark, which carries its own transparent surround —
@@ -80,15 +86,15 @@ export default function Layout({ children, rail, onOpenSettings, onRefresh, refr
       </header>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6 lg:items-start xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-8">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="md:grid md:grid-cols-[minmax(0,1fr)_clamp(340px,36%,520px)] md:gap-6 md:items-start xl:gap-8">
           <div className="min-w-0">
             {children}
           </div>
           {rail && (
             // Sticky so the mail stays put while the day scrolls, and scrollable
             // in its own right so a long inbox never runs off the bottom.
-            <aside className="mt-6 lg:mt-0 lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
+            <aside className="mt-6 md:mt-0 md:sticky md:top-24 md:max-h-[calc(100vh-8rem)] md:overflow-y-auto">
               {rail}
             </aside>
           )}
@@ -100,7 +106,7 @@ export default function Layout({ children, rail, onOpenSettings, onRefresh, refr
         className="border-t border-line mt-12"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <p className="text-faint text-sm text-center">
             Day Ahead · Keeping you on track, always
           </p>

@@ -84,10 +84,10 @@ export default function WeekView({
             : 'Plan the week — click a day to open it, or + to add a task.'}
       </p>
 
-      {/* Seven across needs roughly 700px of column. Between lg and xl the
-          inbox rail is taking 320–380 of the window, so the week stacks there
-          and goes back across once the window is wide enough for both. */}
-      <div className="grid grid-cols-1 md:grid-cols-7 lg:grid-cols-1 xl:grid-cols-7 gap-2">
+      {/* Seven across needs roughly 700px of column, and the inbox rail is
+          taking a third of the window — so the week is a list until the window
+          is wide enough for both, and goes across after that. */}
+      <div className="grid grid-cols-1 xl:grid-cols-7 gap-2">
         {days.map(day => {
           const iso = toISODate(day)
           const items = itemsFor(iso)
