@@ -13,5 +13,9 @@
         "alert"
       ]
     }
+  },
+  "server": {
+    "url": "https://dayahead.app",
+    "cleartext": false
   }
 }

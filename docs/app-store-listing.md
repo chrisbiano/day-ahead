@@ -227,3 +227,12 @@ notification, the carryover card, and both widgets on a home screen.
    accounts, since Apple can't grandfather a price on the same product.
 
    Break-even for reference: ~30 subscribers covers CASA, Supabase and hosting.
+
+---
+
+## Blocking items before submission
+
+See [BEFORE-SUBMITTING.md](./BEFORE-SUBMITTING.md). The native app is currently
+pointed at the live website via `server.url` in `capacitor.config.json` so that
+web deploys reach the phone without an Xcode rebuild. That block must be removed
+before a build goes to App Store Connect.
